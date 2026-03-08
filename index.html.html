@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing KPI Dashboard – Sindbad</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F2F4F8;--surface:#FFFFFF;--border:#E2E6EF;--border2:#CDD3E0;
+  --t1:#111827;--t2:#4B5563;--t3:#9CA3AF;
+  --acc:#E8336D;--acc-dim:#FFF0F5;--acc-brd:#FBBFD3;
+  --grn:#10B981;--grn-dim:#ECFDF5;
+  --org:#F59E0B;--org-dim:#FFFBEB;
+  --blu:#3B82F6;--blu-dim:#EFF6FF;
+  --pur:#8B5CF6;--pur-dim:#F5F3FF;
+  --red:#EF4444;--red-dim:#FEF2F2;
+  --sh1:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 16px rgba(0,0,0,.08);--sh3:0 8px 32px rgba(0,0,0,.12);
+  --r:12px;--r2:8px;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;display:flex;font-size:14px}
+
+/* SIDEBAR */
+.sb{width:228px;min-width:228px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;right:0;top:0;bottom:0;z-index:200;box-shadow:var(--sh1)}
+.sb-brand{padding:20px 16px 16px;border-bottom:1px solid var(--border);text-align:center}
+.sb-chip{display:inline-block;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--t3);background:var(--bg);padding:3px 10px;border-radius:20px;margin-bottom:7px}
+.sb-brand h1{font-size:20px;font-weight:900;line-height:1}
+.sb-brand p{font-size:12px;color:var(--acc);font-weight:700;margin-top:3px}
+.sb-nav{padding:12px 10px;flex:1;overflow-y:auto}
+.nav-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--t3);padding:6px 10px 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .15s;margin-bottom:2px}
+.ni:hover{background:var(--bg);color:var(--t1)}
+.ni.act{background:var(--t1);color:#fff}
+.ni .ic{font-size:15px;width:20px;text-align:center}
+.sb-month{padding:12px 14px;border-top:1px solid var(--border)}
+.mo-pill{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r2);padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;box-shadow:var(--sh1)}
+.mo-pill:hover{border-color:var(--acc);box-shadow:0 0 0 3px rgba(232,51,109,.1)}
+.sb-foot{padding:12px 16px;border-top:1px solid var(--border);text-align:center}
+.sb-foot .co{font-size:11px;font-weight:800}
+.sb-foot .qt{font-size:10px;color:var(--t3)}
+
+/* MAIN */
+.main{flex:1;margin-right:228px;padding:24px 26px;min-height:100vh}
+.pg-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.pg-hdr h2{font-size:24px;font-weight:900}
+.pg-hdr p{font-size:12px;color:var(--t2);margin-top:3px;font-weight:500}
+
+/* ROLE TABS */
+.rtabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.rt{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;background:var(--surface);color:var(--t2);border:1.5px solid var(--border);box-shadow:var(--sh1)}
+.rt:hover{color:var(--t1);border-color:var(--border2)}
+.rt.act{background:var(--t1);color:#fff;border-color:var(--t1);box-shadow:var(--sh2)}
+.rt .em{font-size:16px}
+
+/* SECTIONS */
+.sec{animation:fu .35s ease both}
+.sec.hid{display:none}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* MEMBER HEADER */
+.mhdr{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 20px;margin-bottom:14px;box-shadow:var(--sh1)}
+.minfo{display:flex;align-items:center;gap:14px}
+.mav{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.mtitle{font-size:17px;font-weight:900}
+.msub{font-size:11px;color:var(--t2);font-weight:500;margin-top:2px}
+.mscore{display:flex;align-items:center;gap:14px}
+.srw{position:relative;width:62px;height:62px}
+.srw svg{transform:rotate(-90deg);width:62px;height:62px}
+.srw .tr{fill:none;stroke:#E8EBF2;stroke-width:5}
+.srw .fi{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:175;stroke-dashoffset:175;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.snum{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:900;font-family:'IBM Plex Mono',monospace}
+.plbl{font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.pex{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0}
+.pgo{background:var(--blu-dim);color:#2563EB;border:1px solid #BFDBFE}
+.pne{background:var(--acc-dim);color:var(--acc);border:1px solid var(--acc-brd)}
+.ppo{background:var(--red-dim);color:#DC2626;border:1px solid #FECACA}
+.pwt{background:var(--bg);color:var(--t3);border:1px solid var(--border)}
+
+/* KPI GRID */
+.kg{display:grid;gap:12px;margin-bottom:12px}
+.k2{grid-template-columns:repeat(2,1fr)}
+.k3{grid-template-columns:repeat(3,1fr)}
+.k4{grid-template-columns:repeat(4,1fr)}
+.k5{grid-template-columns:repeat(5,1fr)}
+.kc{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--border);padding:14px 16px 16px;box-shadow:var(--sh1);transition:all .2s;position:relative;overflow:hidden}
+.kc::after{content:'';position:absolute;top:0;right:0;left:0;height:3px;border-radius:12px 12px 0 0}
+.kc.ca::after{background:var(--acc)}.kc.cg::after{background:var(--grn)}.kc.cb::after{background:var(--blu)}.kc.co::after{background:var(--org)}.kc.cp::after{background:var(--pur)}.kc.ck::after{background:#F59E0B}
+.kc:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.ktop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
+.klbl{font-size:11px;font-weight:700;color:var(--t2);line-height:1.3}
+.kico{font-size:17px}
+.kgoal{font-size:10px;color:var(--t3);font-weight:600;margin-bottom:10px}
+.kval{font-size:28px;font-weight:900;font-family:'IBM Plex Mono',monospace;line-height:1;text-align:center}
+.kunit{font-size:12px;font-weight:600;color:var(--t3);margin-top:2px;text-align:center}
+.kprog{margin-top:10px}
+.pb{height:5px;background:#EEF0F7;border-radius:10px;overflow:hidden}
+.pf{height:100%;border-radius:10px;transition:width 1s ease}
+.pp{font-size:10px;font-weight:700;color:var(--t3);margin-top:3px}
+
+/* INPUT */
+.pi{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r2);padding:8px 12px;font-size:17px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:var(--t1);outline:none;text-align:center;transition:border-color .15s;-moz-appearance:textfield}
+.pi::-webkit-inner-spin-button{-webkit-appearance:none}
+.pi:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(232,51,109,.1)}
+
+/* STATUS CHIP */
+.sc{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:6px}
+.scg{background:var(--grn-dim);color:#059669;border:1px solid #A7F3D0}
+.sco{background:var(--org-dim);color:#D97706;border:1px solid #FDE68A}
+.scr{background:var(--red-dim);color:#DC2626;border:1px solid #FECACA}
+.scb{background:var(--blu-dim);color:#2563EB;border:1px solid #BFDBFE}
+
+/* STARS */
+.sr{display:flex;gap:3px;justify-content:center;flex-direction:row-reverse;margin-top:8px}
+.ss{font-size:18px;color:#E2E6EF;cursor:pointer;transition:all .12s;line-height:1;user-select:none}
+.ss.on{color:#F59E0B;filter:drop-shadow(0 1px 2px rgba(245,158,11,.3))}
+.ss:hover{transform:scale(1.25);color:#F59E0B}
+
+/* DIVIDER */
+.sdiv{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;padding:4px 0 8px;margin-top:4px;border-bottom:1px solid var(--border);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sdiv::before{content:'';flex:1;height:1px;background:var(--border)}
+
+/* TABLE SECTION */
+.tsec{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--border);padding:16px 18px;box-shadow:var(--sh1);margin-top:14px}
+.tshdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tstitle{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.tsavg{display:flex;align-items:center;gap:10px;background:var(--bg);padding:8px 14px;border-radius:var(--r2);border:1px solid var(--border)}
+.tsavg-lbl{font-size:11px;font-weight:600;color:var(--t2)}
+.tsavg-val{font-size:18px;font-weight:900;font-family:'IBM Plex Mono',monospace}
+.dt{width:100%;border-collapse:collapse}
+.dt th{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;padding:6px 10px;text-align:right;border-bottom:1.5px solid var(--border)}
+.dt td{padding:10px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--border);vertical-align:middle}
+.dt tbody tr:last-child td{border-bottom:none}
+.dt tbody tr:hover td{background:rgba(232,51,109,.025)}
+.iname{display:flex;align-items:center;gap:9px}
+.ithumb{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ittl{font-size:12px;font-weight:700}
+.itdt{font-size:10px;color:var(--t3);margin-top:1px}
+.db{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.don{background:var(--grn-dim);color:#059669}
+.dlate{background:var(--org-dim);color:#D97706}
+.tbs{display:flex;gap:2px;justify-content:center;flex-direction:row-reverse}
+.tbs .s{font-size:16px;color:#E2E6EF;cursor:pointer;transition:all .1s;user-select:none;line-height:1}
+.tbs .s.on{color:#F59E0B}
+.tbs .s:hover{transform:scale(1.25);color:#F59E0B}
+.ri{width:50px;background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;font-family:'IBM Plex Mono',monospace;text-align:center;color:var(--t1);outline:none}
+.ri:focus{border-color:var(--acc)}
+.nb{background:none;border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:10px;font-weight:700;color:var(--t2);cursor:pointer;transition:all .15s;font-family:'Cairo',sans-serif}
+.nb:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-dim)}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:9px;margin-top:10px;background:var(--acc-dim);border:1.5px dashed var(--acc-brd);border-radius:var(--r2);font-size:12px;font-weight:700;color:var(--acc);cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif}
+.addbtn:hover{background:#FFE4EE;border-color:var(--acc);box-shadow:0 0 0 3px rgba(232,51,109,.1)}
+
+/* OVERVIEW */
+.ovg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.ovc{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--border);padding:16px;box-shadow:var(--sh1);display:flex;align-items:center;gap:12px}
+.ovico{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ovv{font-size:22px;font-weight:900;font-family:'IBM Plex Mono',monospace}
+.ovl{font-size:11px;font-weight:600;color:var(--t2);margin-top:2px}
+.cmpw{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--border);padding:18px 20px;box-shadow:var(--sh1)}
+.cmpt{width:100%;border-collapse:collapse}
+.cmpt th{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;padding:8px 12px;text-align:right;border-bottom:1.5px solid var(--border)}
+.cmpt td{padding:12px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border);vertical-align:middle}
+.cmpt tbody tr:last-child td{border-bottom:none}
+.cmpt tbody tr:hover td{background:var(--bg)}
+.csb{height:8px;background:#EEF0F7;border-radius:10px;overflow:hidden;width:100px}
+.csf{height:100%;border-radius:10px}
+.rnk{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.r1{background:#FFF9E6;color:#D97706}.r2{background:#F1F5F9;color:#475569}.r3{background:#FFF5F0;color:#C2410C}.r4{background:var(--bg);color:var(--t3)}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:999;opacity:0;pointer-events:none;transition:opacity .2s}
+.mov.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:16px;padding:24px;width:400px;max-width:92vw;box-shadow:var(--sh3);border:1.5px solid var(--border);transform:translateY(12px);transition:transform .2s}
+.mov.open .modal{transform:translateY(0)}
+.mttl{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.mf{margin-bottom:13px}
+.mf label{font-size:12px;font-weight:700;color:var(--t2);display:block;margin-bottom:5px}
+.mf input,.mf select,.mf textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r2);padding:9px 12px;font-size:13px;font-weight:600;font-family:'Cairo',sans-serif;color:var(--t1);outline:none;transition:border-color .15s}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(232,51,109,.1)}
+.mf textarea{resize:vertical;min-height:60px}
+.mstars{display:flex;gap:6px;flex-direction:row-reverse}
+.mstars .ms{font-size:28px;cursor:pointer;color:#E2E6EF;transition:all .15s;user-select:none}
+.mstars .ms:hover,.mstars .ms.on{color:#F59E0B;transform:scale(1.2)}
+.mact{display:flex;gap:8px;margin-top:16px}
+.bp{flex:1;padding:10px;background:var(--acc);color:#fff;border:none;border-radius:var(--r2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .15s;box-shadow:0 4px 12px rgba(232,51,109,.3)}
+.bp:hover{background:#C91E57;transform:translateY(-1px)}
+.bs{padding:10px 18px;background:var(--bg);color:var(--t2);border:1.5px solid var(--border);border-radius:var(--r2);font-size:13px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .15s}
+.bs:hover{border-color:var(--t2);color:var(--t1)}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.hidden{display:none}
+
+@media(max-width:1100px){.k4,.k5{grid-template-columns:repeat(2,1fr)}.ovg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.sb{width:190px;min-width:190px}.main{margin-right:190px}}
+
+/* TOOLBAR */
+.toolbar-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);font-size:12px;font-weight:700;color:var(--t2);cursor:pointer;font-family:'Cairo',sans-serif;transition:all .15s;box-shadow:var(--sh1)}
+.toolbar-btn:hover{border-color:var(--border2);color:var(--t1);box-shadow:var(--sh2);transform:translateY(-1px)}
+.toolbar-btn.danger:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-brand">
+    <div class="sb-chip">Marketing Team</div>
+    <h1>KPI</h1>
+    <p>Dashboard 2026</p>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-lbl">القائمة</div>
+    <div class="ni act" onclick="showPg('data',this)"><span class="ic">✏️</span>إدخال البيانات</div>
+    <div class="ni" onclick="showPg('overview',this)"><span class="ic">📊</span>نظرة عامة</div>
+    <div class="ni" onclick="showPg('compare',this)"><span class="ic">⚖️</span>مقارنة الفريق</div>
+    <div class="nav-lbl" style="margin-top:8px">الأعضاء</div>
+    <div class="ni" onclick="showPg('data',this);swRole('media')"><span class="ic">📈</span>Media Buyer</div>
+    <div class="ni" onclick="showPg('data',this);swRole('ms')"><span class="ic">🧩</span>Media + Social</div>
+    <div class="ni" onclick="showPg('data',this);swRole('gd')"><span class="ic">🎨</span>Graphic Designer</div>
+    <div class="ni" onclick="showPg('data',this);swRole('ve')"><span class="ic">🎬</span>المصوِّر</div>
+  </nav>
+  <div class="sb-month">
+    <div class="mo-pill" onclick="cyclMo()">
+      <span id="mo-lbl">فبراير 2026</span><span>▾</span>
+    </div>
+  </div>
+  <div class="sb-foot">
+    <div class="co">Sindbad Marketing</div>
+    <div class="qt">Q2 2026</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- PAGE: DATA -->
+<div id="pg-data">
+  <div class="pg-hdr">
+    <div><h2>إدخال البيانات</h2><p>سجِّل بيانات KPI لكل عضو شهرياً</p></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div id="save-indicator" style="display:none;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--grn);background:var(--grn-dim);padding:5px 12px;border-radius:20px;border:1px solid #A7F3D0">✓ تم الحفظ تلقائياً</div>
+      <button class="toolbar-btn" onclick="exportJSON()">📤 تصدير JSON</button>
+      <button class="toolbar-btn" onclick="document.getElementById('import-input').click()">📥 استيراد JSON</button>
+      <button class="toolbar-btn danger" onclick="clearAll()">🗑️ مسح الكل</button>
+      <input type="file" id="import-input" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </div>
+
+  <div class="rtabs">
+    <div class="rt act" data-r="media" onclick="swRole('media',this)"><span class="em">📈</span>Media Buyer</div>
+    <div class="rt" data-r="ms" onclick="swRole('ms',this)"><span class="em">🧩</span>Media Buyer + Social</div>
+    <div class="rt" data-r="gd" onclick="swRole('gd',this)"><span class="em">🎨</span>Graphic Designer</div>
+    <div class="rt" data-r="ve" onclick="swRole('ve',this)"><span class="em">🎬</span>المصوِّر</div>
+  </div>
+
+  <!-- ─── MEDIA BUYER ─── -->
+  <div class="sec" id="sec-media">
+    <div class="mhdr">
+      <div class="minfo">
+        <div class="mav" style="background:var(--blu-dim)">📈</div>
+        <div><div class="mtitle">Media Buyer</div><div class="msub">إدارة الإعلانات المدفوعة وتحقيق الـ Leads</div></div>
+      </div>
+      <div class="mscore">
+        <div class="srw"><svg viewBox="0 0 62 62"><circle class="tr" cx="31" cy="31" r="27"/><circle class="fi" id="mb-fi" cx="31" cy="31" r="27" style="stroke:var(--blu)"/></svg><div class="snum" id="mb-sc">—</div></div>
+        <div class="plbl pwt" id="mb-pl">انتظر البيانات</div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>🎯</span>Leads & Clients</div>
+    <div class="kg k2">
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">Leads المحققة</div><span class="kico">🎯</span></div>
+        <div class="kgoal">الهدف: 700 / شهر</div>
+        <input class="pi" type="number" id="mb-leads" value="" min="0" oninput="calcMB()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="mb-lpb" style="background:var(--acc);width:0%"></div></div><div class="pp" id="mb-lpp">0% من الهدف</div></div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">Client Created at Odoo</div><span class="kico">🏢</span></div>
+        <div class="kgoal">الهدف: 500 / شهر</div>
+        <input class="pi" type="number" id="mb-clients" value="" min="0" oninput="calcMB()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="mb-cpb" style="background:var(--grn);width:0%"></div></div><div class="pp" id="mb-cpp">0% من الهدف</div></div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>📊</span>مؤشرات الإعلانات</div>
+    <div class="kg k3">
+      <div class="kc cb">
+        <div class="ktop"><div class="klbl">CTR</div><span class="kico">🖱️</span></div>
+        <div class="kgoal">الهدف: 1.5% – 2%</div>
+        <input class="pi" type="number" step="0.01" id="mb-ctr" value="" min="0" oninput="calcMB()" placeholder="0.00">
+        <div class="kunit">%</div>
+        <div id="mb-ctr-c" class="sc" style="display:none"></div>
+      </div>
+      <div class="kc co">
+        <div class="ktop"><div class="klbl">CPM</div><span class="kico">💰</span></div>
+        <div class="kgoal">الهدف: $3 – $5</div>
+        <input class="pi" type="number" step="0.01" id="mb-cpm" value="" min="0" oninput="calcMB()" placeholder="0.00">
+        <div class="kunit">$</div>
+        <div id="mb-cpm-c" class="sc" style="display:none"></div>
+      </div>
+      <div class="kc cp">
+        <div class="ktop"><div class="klbl">CPC</div><span class="kico">📌</span></div>
+        <div class="kgoal">الهدف: $0.20 – $0.35</div>
+        <input class="pi" type="number" step="0.01" id="mb-cpc" value="" min="0" oninput="calcMB()" placeholder="0.00">
+        <div class="kunit">$</div>
+        <div id="mb-cpc-c" class="sc" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>🤝</span>السلوك والتقييم</div>
+    <div class="kg k4">
+      <div class="kc ck">
+        <div class="ktop"><div class="klbl">Behavior</div><span class="kico">🧠</span></div>
+        <div class="kgoal">الالتزام السلوكي</div>
+        <input class="pi" type="number" id="mb-bhv" value="" min="0" max="100" oninput="calcMB()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">Cooperating</div><span class="kico">🌐</span></div>
+        <div class="kgoal">التعاون مع الفريق</div>
+        <input class="pi" type="number" id="mb-coop" value="" min="0" max="100" oninput="calcMB()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc cb">
+        <div class="ktop"><div class="klbl">Budget Control</div><span class="kico">📊</span></div>
+        <div class="kgoal">التحكم في الميزانية</div>
+        <input class="pi" type="number" id="mb-bgt" value="" min="0" max="100" oninput="calcMB()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">تقييم المدير</div><span class="kico">⭐</span></div>
+        <div class="kgoal">الهدف: 5 نجوم</div>
+        <div class="sr" id="mb-mgr-s">
+          <span class="ss" data-v="5" onclick="setStar('mb-mgr',5)">★</span><span class="ss" data-v="4" onclick="setStar('mb-mgr',4)">★</span><span class="ss" data-v="3" onclick="setStar('mb-mgr',3)">★</span><span class="ss" data-v="2" onclick="setStar('mb-mgr',2)">★</span><span class="ss" data-v="1" onclick="setStar('mb-mgr',1)">★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── MEDIA + SOCIAL ─── -->
+  <div class="sec hid" id="sec-ms">
+    <div class="mhdr">
+      <div class="minfo">
+        <div class="mav" style="background:var(--pur-dim)">🧩</div>
+        <div><div class="mtitle">Media Buyer + Social Media</div><div class="msub">إدارة الإعلانات والمحتوى على المنصات</div></div>
+      </div>
+      <div class="mscore">
+        <div class="srw"><svg viewBox="0 0 62 62"><circle class="tr" cx="31" cy="31" r="27"/><circle class="fi" id="ms-fi" cx="31" cy="31" r="27" style="stroke:var(--pur)"/></svg><div class="snum" id="ms-sc">—</div></div>
+        <div class="plbl pwt" id="ms-pl">انتظر البيانات</div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>🎯</span>Leads & Clients</div>
+    <div class="kg k2">
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">Leads المحققة</div><span class="kico">🎯</span></div>
+        <div class="kgoal">الهدف: 700 / شهر</div>
+        <input class="pi" type="number" id="ms-leads" value="" min="0" oninput="calcMS()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="ms-lpb" style="background:var(--acc);width:0%"></div></div><div class="pp" id="ms-lpp">0% من الهدف</div></div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">Client Created at Odoo</div><span class="kico">🏢</span></div>
+        <div class="kgoal">الهدف: 500 / شهر</div>
+        <input class="pi" type="number" id="ms-clients" value="" min="0" oninput="calcMS()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="ms-cpb" style="background:var(--grn);width:0%"></div></div><div class="pp" id="ms-cpp">0% من الهدف</div></div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>📊</span>مؤشرات الإعلانات</div>
+    <div class="kg k3">
+      <div class="kc cb">
+        <div class="ktop"><div class="klbl">CTR</div><span class="kico">🖱️</span></div>
+        <div class="kgoal">الهدف: 1.5% – 2%</div>
+        <input class="pi" type="number" step="0.01" id="ms-ctr" value="" min="0" oninput="calcMS()" placeholder="0.00">
+        <div class="kunit">%</div>
+        <div id="ms-ctr-c" class="sc" style="display:none"></div>
+      </div>
+      <div class="kc co">
+        <div class="ktop"><div class="klbl">CPM</div><span class="kico">💰</span></div>
+        <div class="kgoal">الهدف: $3 – $5</div>
+        <input class="pi" type="number" step="0.01" id="ms-cpm" value="" min="0" oninput="calcMS()" placeholder="0.00">
+        <div class="kunit">$</div>
+        <div id="ms-cpm-c" class="sc" style="display:none"></div>
+      </div>
+      <div class="kc cp">
+        <div class="ktop"><div class="klbl">CPC</div><span class="kico">📌</span></div>
+        <div class="kgoal">الهدف: $0.20 – $0.35</div>
+        <input class="pi" type="number" step="0.01" id="ms-cpc" value="" min="0" oninput="calcMS()" placeholder="0.00">
+        <div class="kunit">$</div>
+        <div id="ms-cpc-c" class="sc" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>📱</span>السوشيال ميديا</div>
+    <div class="kg k3">
+      <div class="kc cb">
+        <div class="ktop"><div class="klbl">Engagement Rate</div><span class="kico">❤️</span></div>
+        <div class="kgoal">الهدف: 3% – 5%</div>
+        <input class="pi" type="number" step="0.1" id="ms-eng" value="" min="0" oninput="calcMS()" placeholder="0.0">
+        <div class="kunit">%</div>
+        <div id="ms-eng-c" class="sc" style="display:none"></div>
+      </div>
+      <div class="kc cp">
+        <div class="ktop"><div class="klbl">Followers</div><span class="kico">👥</span></div>
+        <div class="kgoal">الهدف: +500 / شهر</div>
+        <input class="pi" type="number" id="ms-fol" value="" min="0" oninput="calcMS()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="ms-fpb" style="background:var(--pur);width:0%"></div></div><div class="pp" id="ms-fpp">0% من الهدف</div></div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">Content Calendar Rate</div><span class="kico">📅</span></div>
+        <div class="kgoal">الالتزام بالتقويم</div>
+        <input class="pi" type="number" id="ms-cal" value="" min="0" max="100" oninput="calcMS()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>🤝</span>السلوك والتقييم</div>
+    <div class="kg k4">
+      <div class="kc ck">
+        <div class="ktop"><div class="klbl">Behavior</div><span class="kico">🧠</span></div>
+        <div class="kgoal">الالتزام السلوكي</div>
+        <input class="pi" type="number" id="ms-bhv" value="" min="0" max="100" oninput="calcMS()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">Cooperating</div><span class="kico">🌐</span></div>
+        <div class="kgoal">التعاون مع الفريق</div>
+        <input class="pi" type="number" id="ms-coop" value="" min="0" max="100" oninput="calcMS()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc cb">
+        <div class="ktop"><div class="klbl">Budget Control</div><span class="kico">📊</span></div>
+        <div class="kgoal">التحكم في الميزانية</div>
+        <input class="pi" type="number" id="ms-bgt" value="" min="0" max="100" oninput="calcMS()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">تقييم المدير</div><span class="kico">⭐</span></div>
+        <div class="kgoal">الهدف: 5 نجوم</div>
+        <div class="sr" id="ms-mgr-s">
+          <span class="ss" data-v="5" onclick="setStar('ms-mgr',5)">★</span><span class="ss" data-v="4" onclick="setStar('ms-mgr',4)">★</span><span class="ss" data-v="3" onclick="setStar('ms-mgr',3)">★</span><span class="ss" data-v="2" onclick="setStar('ms-mgr',2)">★</span><span class="ss" data-v="1" onclick="setStar('ms-mgr',1)">★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── GRAPHIC DESIGNER ─── -->
+  <div class="sec hid" id="sec-gd">
+    <div class="mhdr">
+      <div class="minfo">
+        <div class="mav" style="background:var(--grn-dim)">🎨</div>
+        <div><div class="mtitle">Graphic Designer</div><div class="msub">تصميم المواد البصرية والهويات التجارية</div></div>
+      </div>
+      <div class="mscore">
+        <div class="srw"><svg viewBox="0 0 62 62"><circle class="tr" cx="31" cy="31" r="27"/><circle class="fi" id="gd-fi" cx="31" cy="31" r="27" style="stroke:var(--grn)"/></svg><div class="snum" id="gd-sc">—</div></div>
+        <div class="plbl pwt" id="gd-pl">انتظر البيانات</div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>🖼️</span>مؤشرات التصميم</div>
+    <div class="kg k4">
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">Designs المنجزة</div><span class="kico">🖼️</span></div>
+        <div class="kgoal">الهدف: 50 تصميم</div>
+        <input class="pi" type="number" id="gd-des" value="" min="0" oninput="calcGD()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="gd-dpb" style="background:var(--acc);width:0%"></div></div><div class="pp" id="gd-dpp">0% من الهدف</div></div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">On-time Delivery</div><span class="kico">⏰</span></div>
+        <div class="kgoal">الهدف: 100%</div>
+        <input class="pi" type="number" id="gd-ot" value="" min="0" max="100" oninput="calcGD()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc co">
+        <div class="ktop"><div class="klbl">Average Reviews</div><span class="kico">🔄</span></div>
+        <div class="kgoal">الهدف: 1 (أقل = أفضل)</div>
+        <input class="pi" type="number" step="0.1" id="gd-rev" value="" min="0" max="10" oninput="calcGD()" placeholder="0">
+        <div class="kunit">مراجعة</div>
+      </div>
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">تقييم المدير</div><span class="kico">⭐</span></div>
+        <div class="kgoal">الهدف: 5 نجوم</div>
+        <div class="sr" id="gd-mgr-s">
+          <span class="ss" data-v="5" onclick="setStar('gd-mgr',5)">★</span><span class="ss" data-v="4" onclick="setStar('gd-mgr',4)">★</span><span class="ss" data-v="3" onclick="setStar('gd-mgr',3)">★</span><span class="ss" data-v="2" onclick="setStar('gd-mgr',2)">★</span><span class="ss" data-v="1" onclick="setStar('gd-mgr',1)">★</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tsec">
+      <div class="tshdr">
+        <div class="tstitle">🖼️ تقييم التصاميم المُنجزة</div>
+        <div class="tsavg"><span class="tsavg-lbl">متوسط التقييم</span><span class="tsavg-val" id="gd-av">—</span><div id="gd-as" style="display:flex;gap:2px;flex-direction:row-reverse"></div></div>
+      </div>
+      <table class="dt"><thead><tr><th>التصميم</th><th style="text-align:center">تسليم</th><th style="text-align:center">مراجعات</th><th style="text-align:center">التقييم</th><th style="text-align:center">ملاحظة</th></tr></thead><tbody id="gd-tb"></tbody></table>
+      <button class="addbtn" onclick="openMod('gd')">＋ إضافة تصميم جديد</button>
+    </div>
+  </div>
+
+  <!-- ─── VIDEO / PHOTOGRAPHER ─── -->
+  <div class="sec hid" id="sec-ve">
+    <div class="mhdr">
+      <div class="minfo">
+        <div class="mav" style="background:var(--acc-dim)">🎬</div>
+        <div><div class="mtitle">المصوِّر</div><div class="msub">التصوير والمونتاج وإنتاج المحتوى المرئي</div></div>
+      </div>
+      <div class="mscore">
+        <div class="srw"><svg viewBox="0 0 62 62"><circle class="tr" cx="31" cy="31" r="27"/><circle class="fi" id="ve-fi" cx="31" cy="31" r="27" style="stroke:var(--acc)"/></svg><div class="snum" id="ve-sc">—</div></div>
+        <div class="plbl pwt" id="ve-pl">انتظر البيانات</div>
+      </div>
+    </div>
+
+    <div class="sdiv"><span>🎬</span>مؤشرات الإنتاج</div>
+    <div class="kg k4" style="margin-bottom:12px">
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">Completed Videos (تصوير)</div><span class="kico">🎥</span></div>
+        <div class="kgoal">الهدف: 20 فيديو</div>
+        <input class="pi" type="number" id="ve-shot" value="" min="0" oninput="calcVE()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="ve-spb" style="background:var(--acc);width:0%"></div></div><div class="pp" id="ve-spp">0% من الهدف</div></div>
+      </div>
+      <div class="kc cp">
+        <div class="ktop"><div class="klbl">Completed Videos (مونتاج)</div><span class="kico">✂️</span></div>
+        <div class="kgoal">الهدف: 20 فيديو</div>
+        <input class="pi" type="number" id="ve-edit" value="" min="0" oninput="calcVE()" placeholder="0">
+        <div class="kprog"><div class="pb"><div class="pf" id="ve-epb" style="background:var(--pur);width:0%"></div></div><div class="pp" id="ve-epp">0% من الهدف</div></div>
+      </div>
+      <div class="kc cg">
+        <div class="ktop"><div class="klbl">On-time Delivery</div><span class="kico">⏰</span></div>
+        <div class="kgoal">الهدف: 100%</div>
+        <input class="pi" type="number" id="ve-ot" value="" min="0" max="100" oninput="calcVE()" placeholder="0">
+        <div class="kunit">%</div>
+      </div>
+      <div class="kc co">
+        <div class="ktop"><div class="klbl">Average Reviews</div><span class="kico">🔄</span></div>
+        <div class="kgoal">الهدف: 1 (أقل = أفضل)</div>
+        <input class="pi" type="number" step="0.1" id="ve-rev" value="" min="0" max="10" oninput="calcVE()" placeholder="0">
+        <div class="kunit">مراجعة</div>
+      </div>
+    </div>
+    <div class="kg k2">
+      <div class="kc ca">
+        <div class="ktop"><div class="klbl">تقييم المدير</div><span class="kico">⭐</span></div>
+        <div class="kgoal">الهدف: 5 نجوم</div>
+        <div class="sr" id="ve-mgr-s">
+          <span class="ss" data-v="5" onclick="setStar('ve-mgr',5)">★</span><span class="ss" data-v="4" onclick="setStar('ve-mgr',4)">★</span><span class="ss" data-v="3" onclick="setStar('ve-mgr',3)">★</span><span class="ss" data-v="2" onclick="setStar('ve-mgr',2)">★</span><span class="ss" data-v="1" onclick="setStar('ve-mgr',1)">★</span>
+        </div>
+      </div>
+      <div class="kc cg" style="display:flex;align-items:center;justify-content:center;text-align:center;gap:12px">
+        <div style="font-size:30px">📽️</div>
+        <div><div style="font-size:12px;font-weight:700;color:var(--t2)">إجمالي الفيديوهات</div><div style="font-size:28px;font-weight:900;font-family:'IBM Plex Mono',monospace" id="ve-tot">0</div></div>
+      </div>
+    </div>
+
+    <div class="tsec">
+      <div class="tshdr">
+        <div class="tstitle">⭐ تقييم الفيديوهات المُنجزة</div>
+        <div class="tsavg"><span class="tsavg-lbl">متوسط التقييم</span><span class="tsavg-val" id="ve-av">—</span><div id="ve-as" style="display:flex;gap:2px;flex-direction:row-reverse"></div></div>
+      </div>
+      <table class="dt"><thead><tr><th>الفيديو</th><th style="text-align:center">النوع</th><th style="text-align:center">تسليم</th><th style="text-align:center">مراجعات</th><th style="text-align:center">التقييم</th><th style="text-align:center">ملاحظة</th></tr></thead><tbody id="ve-tb"></tbody></table>
+      <button class="addbtn" onclick="openMod('ve')">＋ إضافة فيديو جديد</button>
+    </div>
+  </div>
+</div><!-- /pg-data -->
+
+<!-- PAGE: OVERVIEW -->
+<div id="pg-overview" class="hidden">
+  <div class="pg-hdr"><div><h2>نظرة عامة</h2><p>ملخص أداء فريق التسويق هذا الشهر</p></div></div>
+  <div class="ovg">
+    <div class="ovc"><div class="ovico" style="background:var(--blu-dim)">📈</div><div><div class="ovv" id="ov-mb" style="color:var(--blu)">—</div><div class="ovl">Media Buyer</div></div></div>
+    <div class="ovc"><div class="ovico" style="background:var(--pur-dim)">🧩</div><div><div class="ovv" id="ov-ms" style="color:var(--pur)">—</div><div class="ovl">Media + Social</div></div></div>
+    <div class="ovc"><div class="ovico" style="background:var(--grn-dim)">🎨</div><div><div class="ovv" id="ov-gd" style="color:var(--grn)">—</div><div class="ovl">Graphic Designer</div></div></div>
+    <div class="ovc"><div class="ovico" style="background:var(--acc-dim)">🎬</div><div><div class="ovv" id="ov-ve" style="color:var(--acc)">—</div><div class="ovl">المصوِّر</div></div></div>
+  </div>
+  <div class="cmpw">
+    <table class="cmpt"><thead><tr><th>#</th><th>العضو</th><th>النقاط</th><th>الأداء</th><th>الحالة</th></tr></thead>
+    <tbody id="ov-tb"><tr><td colspan="5" style="text-align:center;padding:30px;color:var(--t3);font-size:13px">أدخل البيانات أولاً لعرض النتائج</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- PAGE: COMPARE -->
+<div id="pg-compare" class="hidden">
+  <div class="pg-hdr"><div><h2>مقارنة الفريق</h2><p>قارن أداء جميع الأعضاء جنباً إلى جنب</p></div></div>
+  <div class="cmpw">
+    <table class="cmpt"><thead><tr><th>الترتيب</th><th>العضو</th><th>النقاط الكلية</th><th>شريط الأداء</th><th>التقييم</th></tr></thead>
+    <tbody id="cmp-tb"><tr><td colspan="5" style="text-align:center;padding:30px;color:var(--t3);font-size:13px">أدخل البيانات أولاً لعرض المقارنة</td></tr></tbody></table>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div class="mov" id="mov" onclick="closeMov(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mttl" id="mttl">➕ إضافة</div>
+    <div class="mf"><label>الاسم / العنوان</label><input type="text" id="m-title" placeholder="مثال: إعلان رمضان"></div>
+    <div class="mf" id="m-type-w" style="display:none"><label>النوع</label><select id="m-type"><option value="shot">تصوير 🎥</option><option value="edit">مونتاج ✂️</option></select></div>
+    <div class="mf"><label>تاريخ التسليم</label><input type="date" id="m-date"></div>
+    <div class="mf"><label>حالة التسليم</label><select id="m-del"><option value="on-time">في الموعد ✅</option><option value="late">متأخر ⏱️</option></select></div>
+    <div class="mf"><label>عدد المراجعات</label><input type="number" id="m-rev" min="0" max="20" value="1"></div>
+    <div class="mf"><label>التقييم</label><div class="mstars" id="mstr"><span class="ms" data-v="5" onclick="setMS(5)">★</span><span class="ms" data-v="4" onclick="setMS(4)">★</span><span class="ms" data-v="3" onclick="setMS(3)">★</span><span class="ms" data-v="2" onclick="setMS(2)">★</span><span class="ms" data-v="1" onclick="setMS(1)">★</span></div></div>
+    <div class="mf"><label>ملاحظات</label><textarea id="m-note" placeholder="اكتب ملاحظة..."></textarea></div>
+    <div class="mact"><button class="bp" onclick="saveMod()">💾 حفظ</button><button class="bs" onclick="closeM()">إلغاء</button></div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const S={
+  mb:{score:0},ms:{score:0},
+  gd:{score:0,items:[
+    {title:'بوست إنستجرام – عرض الأسبوع',date:'2026-02-03',del:'on-time',rev:1,rat:5,note:''},
+    {title:'بانر فيسبوك – حملة فبراير',date:'2026-02-10',del:'on-time',rev:2,rat:4,note:''},
+    {title:'هوية بصرية – عميل جديد',date:'2026-02-18',del:'late',rev:4,rat:3,note:'مراجعات كثيرة'},
+  ]},
+  ve:{score:0,items:[
+    {title:'ريل منتج رمضان',date:'2026-02-06',del:'on-time',rev:1,rat:5,note:'',type:'edit'},
+    {title:'فيديو حملة توعية',date:'2026-02-14',del:'on-time',rev:2,rat:4,note:'',type:'shot'},
+    {title:'إعلان خدمة جديدة',date:'2026-02-22',del:'late',rev:3,rat:3,note:'تأخر في التسليم',type:'edit'},
+  ]}
+};
+const STARS={};
+let mStar=3,mRole='';
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+let curMo=1;
+
+// ── NAVIGATION ──
+function showPg(id,el){
+  ['data','overview','compare'].forEach(p=>{document.getElementById('pg-'+p).classList.add('hidden')});
+  document.getElementById('pg-'+id).classList.remove('hidden');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));
+  if(el) el.classList.add('act');
+  if(id!=='data') refreshCmp();
+}
+function swRole(role,el){
+  document.querySelectorAll('.rt').forEach(t=>t.classList.remove('act'));
+  if(el) el.classList.add('act');
+  else document.querySelector(`.rt[data-r="${role}"]`)?.classList.add('act');
+  ['media','ms','gd','ve'].forEach(r=>document.getElementById('sec-'+r).classList.add('hid'));
+  document.getElementById('sec-'+role).classList.remove('hid');
+}
+function cyclMo(){curMo=(curMo+1)%12;document.getElementById('mo-lbl').textContent=MONTHS[curMo]+' 2026';}
+
+// ── HELPERS ──
+function gv(id){return parseFloat(document.getElementById(id)?.value)||0;}
+function pb(bid,ppid,val,tgt,col){
+  const p=Math.min(Math.round(val/tgt*100),100);
+  const b=document.getElementById(bid),l=document.getElementById(ppid);
+  if(b){b.style.width=p+'%';if(col)b.style.background=col;}
+  if(l)l.textContent=p+'% من الهدف';
+}
+function chip(cid,val,lo,hi,lb){
+  const el=document.getElementById(cid);if(!el)return;
+  if(!val){el.style.display='none';return;}
+  el.style.display='inline-flex';
+  let inRange=lb?(val>=lo&&val<=hi||val<lo):(val>=lo&&val<=hi);
+  let over=lb?val>hi:val>hi;
+  let under=!lb&&val<lo;
+  if(inRange){el.className='sc scg';el.textContent='✅ ضمن الهدف';}
+  else if(under){el.className='sc sco';el.textContent='⚠️ أقل من الهدف';}
+  else{el.className='sc scr';el.textContent='⬆️ أعلى من الهدف';}
+}
+function ring(fid,sid,plid,score){
+  const fi=document.getElementById(fid),sn=document.getElementById(sid),pl=document.getElementById(plid);
+  if(!fi)return;
+  const pct=Math.round(score);
+  fi.style.strokeDashoffset=175-(175*pct/100);
+  if(sn)sn.textContent=pct+'%';
+  if(pl){
+    if(pct>=85){pl.className='plbl pex';pl.textContent='ممتاز 🌟';}
+    else if(pct>=70){pl.className='plbl pgo';pl.textContent='جيد 👍';}
+    else if(pct>=50){pl.className='plbl pne';pl.textContent='يحتاج تحسين';}
+    else if(pct>0){pl.className='plbl ppo';pl.textContent='ضعيف ⚠️';}
+    else{pl.className='plbl pwt';pl.textContent='انتظر البيانات';}
+  }
+}
+function rng(val,lo,hi,lb){
+  if(!val)return 0;
+  if(!lb){if(val>=lo&&val<=hi)return 1;if(val<lo)return val/lo;return Math.max(0,1-(val-hi)/hi);}
+  if(val<=hi&&val>=lo)return 1;if(val<lo)return 1;return Math.max(0,1-(val-hi)/hi);
+}
+
+// ── STARS ──
+function setStar(id,val){
+  STARS[id]=val;
+  const c=document.getElementById(id+'-s');
+  if(c)c.querySelectorAll('.ss').forEach(s=>s.classList.toggle('on',parseInt(s.dataset.v)<=val));
+  if(id.startsWith('mb'))calcMB();else if(id.startsWith('ms'))calcMS();else if(id.startsWith('gd'))calcGD();else calcVE();
+}
+
+// ── CALC MB ──
+function calcMB(){
+  const leads=gv('mb-leads'),clients=gv('mb-clients'),ctr=gv('mb-ctr'),cpm=gv('mb-cpm'),cpc=gv('mb-cpc');
+  const bhv=gv('mb-bhv'),coop=gv('mb-coop'),bgt=gv('mb-bgt'),mgr=STARS['mb-mgr']||0;
+  pb('mb-lpb','mb-lpp',leads,700);pb('mb-cpb','mb-cpp',clients,500);
+  chip('mb-ctr-c',ctr,1.5,2,false);chip('mb-cpm-c',cpm,3,5,true);chip('mb-cpc-c',cpc,0.2,0.35,true);
+  const s=Math.min(leads/700,1)*20+Math.min(clients/500,1)*15+rng(ctr,1.5,2,false)*10+rng(cpm,3,5,true)*10+rng(cpc,0.2,0.35,true)*10+(bhv/100)*15+(coop/100)*10+(bgt/100)*5+(mgr/5)*5;
+  S.mb.score=s;ring('mb-fi','mb-sc','mb-pl',s);
+}
+// ── CALC MS ──
+function calcMS(){
+  const leads=gv('ms-leads'),clients=gv('ms-clients'),ctr=gv('ms-ctr'),cpm=gv('ms-cpm'),cpc=gv('ms-cpc');
+  const eng=gv('ms-eng'),fol=gv('ms-fol'),cal=gv('ms-cal'),bhv=gv('ms-bhv'),coop=gv('ms-coop'),bgt=gv('ms-bgt'),mgr=STARS['ms-mgr']||0;
+  pb('ms-lpb','ms-lpp',leads,700);pb('ms-cpb','ms-cpp',clients,500);pb('ms-fpb','ms-fpp',fol,500);
+  chip('ms-ctr-c',ctr,1.5,2,false);chip('ms-cpm-c',cpm,3,5,true);chip('ms-cpc-c',cpc,0.2,0.35,true);chip('ms-eng-c',eng,3,5,false);
+  const s=Math.min(leads/700,1)*15+Math.min(clients/500,1)*12+rng(ctr,1.5,2,false)*8+rng(cpm,3,5,true)*7+rng(cpc,0.2,0.35,true)*7+rng(eng,3,5,false)*10+Math.min(fol/500,1)*8+(cal/100)*8+(bhv/100)*10+(coop/100)*8+(bgt/100)*4+(mgr/5)*3;
+  S.ms.score=s;ring('ms-fi','ms-sc','ms-pl',s);
+}
+// ── CALC GD ──
+function calcGD(){
+  const des=gv('gd-des'),ot=gv('gd-ot'),rev=gv('gd-rev'),mgr=STARS['gd-mgr']||0;
+  pb('gd-dpb','gd-dpp',des,50);
+  const s=Math.min(des/50,1)*40+(ot/100)*30+Math.max(0,1-(rev-1)/9)*20+(mgr/5)*10;
+  S.gd.score=s;ring('gd-fi','gd-sc','gd-pl',s);
+}
+// ── CALC VE ──
+function calcVE(){
+  const shot=gv('ve-shot'),edit=gv('ve-edit'),ot=gv('ve-ot'),rev=gv('ve-rev'),mgr=STARS['ve-mgr']||0;
+  pb('ve-spb','ve-spp',shot,20);pb('ve-epb','ve-epp',edit,20);
+  document.getElementById('ve-tot').textContent=shot+edit;
+  const s=Math.min(shot/20,1)*25+Math.min(edit/20,1)*25+(ot/100)*25+Math.max(0,1-(rev-1)/9)*15+(mgr/5)*10;
+  S.ve.score=s;ring('ve-fi','ve-sc','ve-pl',s);
+}
+
+// ── TABLES ──
+function fmtD(d){if(!d)return'';const[y,m,day]=d.split('-');return`${parseInt(day)} ${MONTHS[parseInt(m)-1]}`;}
+function renderT(r){
+  const items=S[r].items;
+  const tb=document.getElementById(r+'-tb');if(!tb)return;
+  tb.innerHTML='';
+  items.forEach((it,i)=>{
+    const tr=document.createElement('tr');
+    const typeCol=r==='ve'?`<td style="text-align:center"><span class="db ${it.type==='shot'?'don':'dlate'}">${it.type==='shot'?'🎥 تصوير':'✂️ مونتاج'}</span></td>`:'';
+    tr.innerHTML=`
+      <td><div class="iname"><div class="ithumb" style="background:${r==='ve'?'var(--acc-dim)':'var(--grn-dim)'}">${r==='ve'?'🎬':'🖼️'}</div>
+        <div><div class="ittl">${it.title}</div><div class="itdt">${fmtD(it.date)}</div></div></div></td>
+      ${typeCol}
+      <td style="text-align:center"><span class="db ${it.del==='on-time'?'don':'dlate'}">${it.del==='on-time'?'✅ في الموعد':'⏱️ متأخر'}</span></td>
+      <td style="text-align:center"><input class="ri" type="number" value="${it.rev}" min="0" max="20" onchange="S['${r}'].items[${i}].rev=+this.value"></td>
+      <td><div class="tbs" id="${r}-ts-${i}">${[5,4,3,2,1].map(n=>`<span class="s ${it.rat>=n?'on':''}" onclick="setTS('${r}',${i},${n})">★</span>`).join('')}</div></td>
+      <td style="text-align:center"><button class="nb" onclick="editN('${r}',${i})">${it.note?'📝 عدّل':'+ ملاحظة'}</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+  updAvg(r);
+}
+function setTS(r,i,v){S[r].items[i].rat=v;renderT(r);}
+function editN(r,i){const n=prompt('ملاحظة:',S[r].items[i].note||'');if(n!==null){S[r].items[i].note=n;renderT(r);}}
+function updAvg(r){
+  const items=S[r].items;if(!items.length)return;
+  const avg=items.reduce((s,i)=>s+i.rat,0)/items.length;
+  const rv=Math.round(avg*10)/10;
+  const av=document.getElementById(r+'-av'),as=document.getElementById(r+'-as');
+  if(av)av.textContent=rv.toFixed(1);
+  if(as)as.innerHTML=[5,4,3,2,1].map(n=>`<span style="font-size:15px;color:${avg>=n?'#F59E0B':'#E2E6EF'}">★</span>`).join('');
+}
+
+// ── MODAL ──
+function openMod(r){
+  mRole=r;mStar=3;
+  document.getElementById('m-title').value='';
+  document.getElementById('m-date').value='';
+  document.getElementById('m-del').value='on-time';
+  document.getElementById('m-rev').value=1;
+  document.getElementById('m-note').value='';
+  document.getElementById('mttl').textContent=r==='ve'?'➕ إضافة فيديو':'➕ إضافة تصميم';
+  document.getElementById('m-type-w').style.display=r==='ve'?'block':'none';
+  renderMS();
+  document.getElementById('mov').classList.add('open');
+}
+function closeM(){document.getElementById('mov').classList.remove('open');}
+function closeMov(e){if(e.target===document.getElementById('mov'))closeM();}
+function setMS(v){mStar=v;renderMS();}
+function renderMS(){document.querySelectorAll('#mstr .ms').forEach(s=>s.classList.toggle('on',parseInt(s.dataset.v)<=mStar));}
+function saveMod(){
+  const t=document.getElementById('m-title').value.trim();
+  if(!t){alert('الرجاء إدخال الاسم');return;}
+  const it={title:t,date:document.getElementById('m-date').value,del:document.getElementById('m-del').value,rev:+document.getElementById('m-rev').value||1,rat:mStar,note:document.getElementById('m-note').value.trim()};
+  if(mRole==='ve')it.type=document.getElementById('m-type').value;
+  S[mRole].items.push(it);
+  renderT(mRole);closeM();
+}
+
+// ── COMPARISON ──
+function refreshCmp(){
+  const mem=[
+    {n:'Media Buyer',ic:'📈',s:S.mb.score,c:'var(--blu)',k:'mb'},
+    {n:'Media + Social',ic:'🧩',s:S.ms.score,c:'var(--pur)',k:'ms'},
+    {n:'Graphic Designer',ic:'🎨',s:S.gd.score,c:'var(--grn)',k:'gd'},
+    {n:'المصوِّر',ic:'🎬',s:S.ve.score,c:'var(--acc)',k:'ve'},
+  ];
+  ['mb','ms','gd','ve'].forEach(k=>{const el=document.getElementById('ov-'+k);if(el)el.textContent=S[k].score?Math.round(S[k].score)+'%':'—';});
+  const sorted=[...mem].sort((a,b)=>b.s-a.s);
+  const rk=['r1','r2','r3','r4'],sy=['🥇','🥈','🥉','4️⃣'];
+  let h='';
+  sorted.forEach((m,i)=>{
+    const p=Math.round(m.s);
+    const lbl=p>=85?'ممتاز 🌟':p>=70?'جيد 👍':p>=50?'يحتاج تحسين':p>0?'ضعيف ⚠️':'لا توجد بيانات';
+    const cc=p>=85?'scg':p>=70?'scb':p>=50?'sco':'scr';
+    h+=`<tr>
+      <td><div class="rnk ${rk[i]}">${sy[i]}</div></td>
+      <td><b>${m.ic} ${m.n}</b></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-weight:800;color:${m.c};font-size:16px">${p?p+'%':'—'}</td>
+      <td><div class="csb"><div class="csf" style="width:${p}%;background:${m.c}"></div></div></td>
+      <td><span class="sc ${cc}">${lbl}</span></td>
+    </tr>`;
+  });
+  ['ov-tb','cmp-tb'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=h||'<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--t3)">أدخل البيانات أولاً</td></tr>';});
+}
+
+// ── SAVE / LOAD (localStorage) ──
+const LS_KEY = 'sindbad_kpi_v1';
+let saveTimer = null;
+
+function collectInputs() {
+  const fields = ['mb-leads','mb-clients','mb-ctr','mb-cpm','mb-cpc','mb-bhv','mb-coop','mb-bgt',
+                  'ms-leads','ms-clients','ms-ctr','ms-cpm','ms-cpc','ms-eng','ms-fol','ms-cal','ms-bhv','ms-coop','ms-bgt',
+                  'gd-des','gd-ot','gd-rev','ve-shot','ve-edit','ve-ot','ve-rev'];
+  const vals = {};
+  fields.forEach(id => { const el = document.getElementById(id); if(el) vals[id] = el.value; });
+  return vals;
+}
+
+function applyInputs(vals) {
+  if(!vals) return;
+  Object.entries(vals).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if(el) el.value = val;
+  });
+}
+
+function saveData() {
+  const payload = {
+    inputs: collectInputs(),
+    stars: {...STARS},
+    items: { gd: S.gd.items, ve: S.ve.items },
+    month: curMo,
+    savedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(payload));
+    showSaveIndicator();
+  } catch(e) { console.warn('localStorage save failed:', e); }
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(d.inputs) applyInputs(d.inputs);
+    if(d.stars) {
+      Object.entries(d.stars).forEach(([id, val]) => {
+        STARS[id] = val;
+        const c = document.getElementById(id + '-s');
+        if(c) c.querySelectorAll('.ss').forEach(s => s.classList.toggle('on', parseInt(s.dataset.v) <= val));
+      });
+    }
+    if(d.items) {
+      if(d.items.gd) S.gd.items = d.items.gd;
+      if(d.items.ve) S.ve.items = d.items.ve;
+    }
+    if(typeof d.month === 'number') {
+      curMo = d.month;
+      document.getElementById('mo-lbl').textContent = MONTHS[curMo] + ' 2026';
+    }
+    return true;
+  } catch(e) { console.warn('localStorage load failed:', e); return false; }
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('save-indicator');
+  if(!el) return;
+  el.style.display = 'flex';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { el.style.display = 'none'; }, 2500);
+}
+
+function autoSave() {
+  saveData();
+  calcMB(); calcMS(); calcGD(); calcVE();
+}
+
+// Hook all inputs to auto-save
+function hookAutoSave() {
+  const ids = ['mb-leads','mb-clients','mb-ctr','mb-cpm','mb-cpc','mb-bhv','mb-coop','mb-bgt',
+               'ms-leads','ms-clients','ms-ctr','ms-cpm','ms-cpc','ms-eng','ms-fol','ms-cal','ms-bhv','ms-coop','ms-bgt',
+               'gd-des','gd-ot','gd-rev','ve-shot','ve-edit','ve-ot','ve-rev'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', () => saveData());
+  });
+}
+
+// Export JSON
+function exportJSON() {
+  const payload = {
+    inputs: collectInputs(),
+    stars: {...STARS},
+    items: { gd: S.gd.items, ve: S.ve.items },
+    month: curMo,
+    exportedAt: new Date().toISOString(),
+    version: 'sindbad_kpi_v1'
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const mo = MONTHS[curMo];
+  a.download = `KPI_${mo}_2026.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Import JSON
+function importJSON(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if(d.inputs) applyInputs(d.inputs);
+      if(d.stars) {
+        Object.entries(d.stars).forEach(([id, val]) => {
+          STARS[id] = val;
+          const c = document.getElementById(id + '-s');
+          if(c) c.querySelectorAll('.ss').forEach(s => s.classList.toggle('on', parseInt(s.dataset.v) <= val));
+        });
+      }
+      if(d.items) {
+        if(d.items.gd) S.gd.items = d.items.gd;
+        if(d.items.ve) S.ve.items = d.items.ve;
+      }
+      if(typeof d.month === 'number') {
+        curMo = d.month;
+        document.getElementById('mo-lbl').textContent = MONTHS[curMo] + ' 2026';
+      }
+      renderT('gd'); renderT('ve');
+      calcMB(); calcMS(); calcGD(); calcVE();
+      saveData();
+      alert('✅ تم استيراد البيانات بنجاح!');
+    } catch(err) { alert('❌ ملف غير صالح، تأكد أنه JSON صحيح.'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// Clear all
+function clearAll() {
+  if(!confirm('⚠️ هل أنت متأكد من مسح كل البيانات؟ لا يمكن التراجع.')) return;
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+// Override saveMod to also auto-save
+const _origSaveMod = saveMod;
+function saveMod() {
+  const t = document.getElementById('m-title').value.trim();
+  if(!t) { alert('الرجاء إدخال الاسم'); return; }
+  const it = {title:t, date:document.getElementById('m-date').value, del:document.getElementById('m-del').value, rev:+document.getElementById('m-rev').value||1, rat:mStar, note:document.getElementById('m-note').value.trim()};
+  if(mRole==='ve') it.type = document.getElementById('m-type').value;
+  S[mRole].items.push(it);
+  renderT(mRole); closeM();
+  saveData();
+}
+
+// Override setTS to save
+const _origSetTS = setTS;
+function setTS(r,i,v){ S[r].items[i].rat=v; renderT(r); saveData(); }
+
+// Override editN to save
+function editN(r,i){
+  const n=prompt('ملاحظة:', S[r].items[i].note||'');
+  if(n!==null){ S[r].items[i].note=n; renderT(r); saveData(); }
+}
+
+// Override setStar to save
+const _origSetStar = setStar;
+function setStar(id,val){
+  STARS[id]=val;
+  const c=document.getElementById(id+'-s');
+  if(c)c.querySelectorAll('.ss').forEach(s=>s.classList.toggle('on',parseInt(s.dataset.v)<=val));
+  if(id.startsWith('mb'))calcMB();else if(id.startsWith('ms'))calcMS();else if(id.startsWith('gd'))calcGD();else calcVE();
+  saveData();
+}
+
+// ── INIT ──
+const loaded = loadData();
+renderT('gd'); renderT('ve');
+calcMB(); calcMS(); calcGD(); calcVE();
+hookAutoSave();
+if(loaded) showSaveIndicator();
+</script>
+</body>
+</html>
